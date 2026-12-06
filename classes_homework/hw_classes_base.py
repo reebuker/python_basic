@@ -30,7 +30,7 @@ class CountVectorizer:
     @vocabulary.setter
     def vocabulary(self, value):
         if not isinstance(value, dict):
-            raise TypeError("Use only dict for vocabulary.setter")
+            raise TypeError('Use only dict for vocabulary.setter')
         self._vocabulary = value
 
     def add_word(self, word):
@@ -52,7 +52,7 @@ class CountVectorizer:
                 text = text.lower()
             tokens = text.split()
             for i in range(1, len(tokens)):
-                tokenized.append(tokens[i - 1] + " " + tokens[i])
+                tokenized.append(tokens[i - 1] + ' ' + tokens[i])
 
         return tokenized
 
@@ -60,11 +60,11 @@ class CountVectorizer:
         # проверка
         docs_clean = []
         for doc in docs:
-            if doc.strip() != "":
+            if doc.strip() != '':
                 docs_clean.append(doc)
 
         if not docs_clean:
-            raise ValueError("В fit передали пустой корпус")
+            raise ValueError('В fit передали пустой корпус')
 
         # основная функция
         self._vocabulary = {}
@@ -81,7 +81,7 @@ class CountVectorizer:
     def transform(self, docs: list[str]) -> list[list[int]]:
         # проверка
         if not self._vocabulary:
-            raise RuntimeError("Словарь пуст")
+            raise RuntimeError('Словарь пуст')
 
         # основная функция
         doc_words_count = []
@@ -102,15 +102,15 @@ class CountVectorizer:
 
     def to_dict(self) -> dict:
         return {
-            "lowercase": self.lowercase,
-            "ngram_size": self.ngram_size,
-            "vocabulary": self.vocabulary,
+            'lowercase': self.lowercase,
+            'ngram_size': self.ngram_size,
+            'vocabulary': self.vocabulary,
         }
 
     @classmethod
     def from_dict(cls, state):
-        obj = cls(lowercase=state["lowercase"], ngram_size=state["ngram_size"])
-        obj.vocabulary = state["vocabulary"]
+        obj = cls(lowercase=state['lowercase'], ngram_size=state['ngram_size'])
+        obj.vocabulary = state['vocabulary']
         return obj
 
 
@@ -193,8 +193,8 @@ class TfidfVectorizer(CountVectorizer):
     @classmethod
     def from_config(cls, config):
         obj = cls(
-            lowercase=config.get("lowercase", LOWERCASE_DEFAULT),
-            use_idf=config.get("use_idf", USE_IDF_DEFAULT),
+            lowercase=config.get('lowercase', LOWERCASE_DEFAULT),
+            use_idf=config.get('use_idf', USE_IDF_DEFAULT),
         )
         return obj
 
@@ -212,9 +212,7 @@ class TfidfVectorizer(CountVectorizer):
 class KeywordExtractor:
     def __init__(self, vectorizer, top_n=TOP_N_DEFAULT):
         self.vectorizer = vectorizer
-        if top_n <= 0:
-            raise ValueError
-        self._top_n = top_n
+        self.top_n = top_n
 
     @property
     def top_n(self):
@@ -222,11 +220,11 @@ class KeywordExtractor:
 
     @top_n.setter
     def top_n(self, value):
-        if value <= 0:
+        if not isinstance(value, int) or value <= 0:
             raise ValueError
         self._top_n = value
 
-    def fit(self, corpus: list[str]) -> "KeywordExtractor":
+    def fit(self, corpus: list[str]) -> 'KeywordExtractor':
         self.vectorizer.fit(corpus)
         return self
 
@@ -251,87 +249,90 @@ class KeywordExtractor:
 def demo():
     # Обучающие сообщения
     TRAIN_CORPUS = [
-        "Марс сигнал сигнал",
-        "Марс пыль",
-        "Марс сигнал антенна",
+        'Марс сигнал сигнал',
+        'Марс пыль',
+        'Марс сигнал антенна',
     ]
 
     # Сообщения для проверки
     CHECK_CORPUS = [
-        "СИГНАЛ шум сигнал",
-        "антенна пыль",
-        "марс марс марс",
-        "комета",
-        "",
+        'СИГНАЛ шум сигнал',
+        'антенна пыль',
+        'марс марс марс',
+        'комета',
+        '',
     ]
 
     # Сценарий 1
-    print("Сценарий 1")
+    print('Сценарий 1')
     tfidf_vec = TfidfVectorizer.from_config({})
     matrix = tfidf_vec.fit_transform(TRAIN_CORPUS)
 
-    print("Слова:")
+    print('Слова:')
     print(tfidf_vec.get_feature_names())
 
-    print("Idf:")
+    print('Idf:')
     idf_from_vec = tfidf_vec.idf
     print(idf_from_vec)
 
-    print("Tf:")
+    print('Tf TRAIN_CORPUS:')
     print(matrix)
+    print()
 
-    print("Очищаем переменную, где храним полученный idf:")
+    print('Tf CHECK_CORPUS')
+    print(tfidf_vec.transform(CHECK_CORPUS))
+
+    print('Очищаем переменную, где храним полученный idf:')
     print(idf_from_vec.clear())
 
-    print("Снова получаем idf:")
+    print('Снова получаем idf:')
     print(tfidf_vec.idf)
     print()
 
     # Сценарий 2
-    print("Сценарий 2")
-    tf_vec = TfidfVectorizer.from_config({"lowercase": False, "use_idf": False})
-    CORPUS_2 = ["Марс марс", "МАРС сигнал"]
+    print('Сценарий 2')
+    tf_vec = TfidfVectorizer.from_config({'lowercase': False, 'use_idf': False})
+    CORPUS_2 = ['Марс марс', 'МАРС сигнал']
 
     tf_vec.fit_transform(CORPUS_2)
-    print("Слова:")
+    print('Слова:')
     print(tf_vec.get_feature_names())
 
-    print("Idf:")
+    print('Idf:')
     print(tf_vec.idf)
 
-    print("Tf:")
+    print('Tf:')
     print(tf_vec.transform(CORPUS_2))
 
-    tfidf_vec.fit(["Венера собака"])
-    print("Слова:")
+    tfidf_vec.fit(['Венера облака'])
+    print('Слова:')
     print(tfidf_vec.get_feature_names())
 
-    print("Idf:")
+    print('Idf:')
     print(tfidf_vec.idf)
 
-    print("Tf:")
-    print(tfidf_vec.transform(["Марс Венера облака"]))
+    print('Tf:')
+    print(tfidf_vec.transform(['Марс Венера облака']))
     print()
 
     # Сценарий 3
-    print("Сценарий 3")
-    tfidf_vec = TfidfVectorizer()
+    print('Сценарий 3')
     kv_ext = KeywordExtractor(tfidf_vec, top_n=2)
     kv_ext.fit(TRAIN_CORPUS)
 
-    print("top_n = 2:")
+    print('top_n = 2:')
     print(kv_ext.extract(CHECK_CORPUS))
 
-    print("top_n = 1:")
+    print('top_n = 1:')
     kv_ext.top_n = 1
     print(kv_ext.extract(CHECK_CORPUS))
 
-    print("top_n = 0:")
+    print('top_n = 0:')
     try:
         kv_ext.top_n = 0
     except ValueError:
-        print("Top_n не может быть меньше или равен 0")
+        print('Top_n не может быть меньше или равен 0')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     demo()
