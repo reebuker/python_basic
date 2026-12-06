@@ -331,7 +331,19 @@ def demo():
     try:
         kv_ext.top_n = 0
     except ValueError:
-        print('Top_n не может быть меньше или равен 0')
+        print('top_n не может быть меньше или равен 0')
+
+    print('top_n = None')
+    try:
+        kv_ext.top_n = None
+    except ValueError:
+        print('top_n не может быть None')
+
+    print('top_n = "2"')
+    try:
+        kv_ext.top_n = '2'
+    except ValueError:
+        print('top_n не может быть str')
 
 
 if __name__ == '__main__':
